@@ -1,0 +1,10 @@
+{
+  "products": {},
+  "offset": 0,
+  "config": {
+    "budget": 350,
+    "btu": 12000,
+    "discount": 15
+  },
+  "paused": false
+}
