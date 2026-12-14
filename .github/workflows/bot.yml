@@ -1,0 +1,29 @@
+name: Monitor Amazon
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: amazon-monitor
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt && playwright install --with-deps chromium
+      - run: python bot.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - if: always()
+        run: |
+          git config user.name monitor-bot
+          git config user.email monitor-bot@users.noreply.github.com
+          if [ -f state.json ]; then git add state.json; git diff --cached --quiet || (git commit -m 'Update monitor state' && git push); fi
